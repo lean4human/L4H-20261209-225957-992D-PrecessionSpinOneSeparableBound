@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-225957-992D-PrecessionSpinOneSeparableBound",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Prove that for every odd integer $K\\ge 7$, the exact separable bound for the precession protocol on a spin-$1$ and spin-$K/2$ pair is\n\n$$\nP_K^{\\rm sep}(\\{1,K/2\\})=\\frac12\\left[1+2^{-(K-1)}\\binom{K-1}{(K-1)/2}\\frac{K-1}{K+1}\\right].\n$$\n\nThus every unit pure product state must have score at most this value, and for each such $K$ at least one unit pure product state must attain it.",
+          "title": "Huynh-Vu–Zaw–Scarani Conjecture 2 on the spin-1 and spin-K/2 precession separable bound",
+          "value": "The exact maximum specifies a sharp threshold for witnessing bipartite entanglement of these spins by measurements of total angular momentum."
+        },
+        "zh": {
+          "statement": "证明对于每个奇整数 $K\\ge 7$，自旋 $1$ 与自旋 $K/2$ 构成的两体系统在进动协议中的精确可分界为\n\n$$\nP_K^{\\rm sep}(\\{1,K/2\\})=\\frac12\\left[1+2^{-(K-1)}\\binom{K-1}{(K-1)/2}\\frac{K-1}{K+1}\\right].\n$$\n\n即每个单位纯乘积态的得分都不超过该值，并且对每个这样的 $K$，至少存在一个单位纯乘积态达到该值。",
+          "title": "Huynh-Vu–Zaw–Scarani 猜想 2：自旋 1 与自旋 K/2 的进动协议可分界",
+          "value": "该精确最大值给出利用总角动量测量检测这两种自旋的两体纠缠的最优阈值。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Khoi-Nguyen Huynh-Vu",
+          "Lin Htoo Zaw",
+          "Valerio Scarani"
+        ],
+        "locator": "Section III D, Conjecture 2, Eq. (32), PDF and printed p. 8. The paragraph following the conjecture reports agreement with numerics up to K = 101 and states that Eq. (32) has not been proved in the paper.",
+        "path": "README.md",
+        "prior_credit": "The cited paper states Conjecture 2 and reports numerical agreement through K = 101. The archived problem identifies the same conjecture in arXiv v2. TrureTuring proves its pure-product maximum form, including sharpness for every odd K at least 7, in D5.S3.Quantum.Entanglement.PrecessionSpinOneSeparableBound.result at b253d330cf4d798996da941c53ba792e34f46e40.",
+        "revision": "9d216ed9550cf09308abb33186eaa76d89ccc39f",
+        "sha256": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6"
+      },
+      "state": "preparing",
+      "target_digest": "19bbaf6b83d1d487537a69c19e702d1d93b34f22b920b57b1a93249fbbbbd9d5"
+    }
+  }
 }
