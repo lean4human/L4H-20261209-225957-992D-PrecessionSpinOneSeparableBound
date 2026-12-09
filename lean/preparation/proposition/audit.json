@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Odd K = 7 is included. K = 3 and K = 5 are explicitly excluded on p. 8. Even K is outside the odd-K domain.",
+      "clause": "parameter-domain",
+      "conclusion": "The parameter restrictions apply to the entire sharp maximum, including both the universal score bound and the existence of a maximizing product.",
+      "definitions": "The paper’s K counts directions, as does the natural argument of Fin K. The two spin representations use twice-spin indices 2 and K.",
+      "dependencies": "Eq. (1) defines K as a positive integer. The parity and lower cutoff are encoded as explicit hypotheses, with no numerical upper cutoff.",
+      "hypotheses": "Conjecture 2 gives K at least seven. The central binomial index and the odd-K computations identify the odd protocol domain. A natural number represents every integer in that domain.",
+      "nonvacuity": "K = 7 satisfies both conditions, and the two factors then have dimensions three and eight with nonempty unit spheres.",
+      "quantifiers": "For every odd integer K at least seven, the paper fixes the same two spins and asks for the same equality. This is the universal Lean binder followed by the oddness and lower-bound implications.",
+      "scope_and_credit": "The scope is the spin pair in Huynh-Vu, Zaw and Scarani’s Conjecture 2. The global comparison across spin pairs in Conjecture 1 has an additional maximization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the top basis column r = 0 there is no index i with i+1 = 0, so the raising action is zero as stated in the manuscript.",
+      "clause": "spin-matrices",
+      "conclusion": "Jx uses the sum with the adjoint divided by two. Jy uses the difference divided by 2i, yielding the transverse Hermitian components in Eq. (1).",
+      "definitions": "The column index r represents m = j − r. The condition i.val + 1 = r.val places the raising coefficient at the row for m+1, and conjugate transpose implements lowering.",
+      "dependencies": "The local definitions use Mathlib matrices, complex conjugate transpose and the real square root. Eq. (5) locates the usual spin basis and angular momentum normalization.",
+      "hypotheses": "The manuscript adopts the usual spin representation in units hbar = 1. This positive scaling preserves the sign of every eigenvalue entering the observable.",
+      "nonvacuity": "Fin (2+1) and Fin (K+1) contain their top basis index and all remaining magnetic indices for every allowed K.",
+      "quantifiers": "For each local spin j = n/2 the basis runs over all 2j+1 magnetic values. The definitions are used with n = 2 and n = K.",
+      "scope_and_credit": "The ladder formulas spell out the usual spin representation behind the authors’ Eq. (5) for the two fixed spins in Conjecture 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first direction k = 0 uses Jx, and the last index is K−1, omitting a duplicate direction at a full turn.",
+      "clause": "protocol-observable",
+      "conclusion": "Q is the mean of the spectral positive-outcome operators, directly matching Eqs. (1), (3) and the bipartite specialization of Eq. (4).",
+      "definitions": "The total components sum the local components tensored with identities. Theta is 2πk/K, with cosine on the x component and sine on the y component.",
+      "dependencies": "The construction uses Mathlib Kronecker product, complex scalars and finite sums. The paper defines precisely this total-angular-momentum observable on p. 2.",
+      "hypotheses": "For the target domain K is positive. The proof of Hermiticity for Jk uses the Hermiticity of each local component, tensor sum and real trigonometric coefficient.",
+      "nonvacuity": "For each K at least seven the direction set contains k = 0 and has exactly K elements. The factor 1/K is defined on this domain.",
+      "quantifiers": "The protocol averages all directions k represented by Fin K, so every index from zero through K−1 occurs exactly once.",
+      "scope_and_credit": "The definition uses the source’s fixed-plane measurement observable. The optional time evolution in Sec. II C is a physical implementation of those measurements.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The strict positivity test comes before the equality test, so x = 0 receives one half. Strictly negative eigenvalues give zero.",
+      "clause": "spectral-weight",
+      "conclusion": "The zero branch gives exactly the half weight in Eqs. (2) and (3), and the two nonzero branches agree with half of one plus the sign.",
+      "definitions": "positiveWeight assigns one for x > 0, one half for x = 0 and zero otherwise. Hermitian functional calculus applies that scalar function to the eigenvalues.",
+      "dependencies": "The formal definition is Matrix.IsHermitian.cfc of the exact scalar weight. This finite matrix calculus implements the spectral action defined on p. 2.",
+      "hypotheses": "Hermiticity is the condition for the spectral description and is proved for every operator Jk supplied to pos in Q.",
+      "nonvacuity": "Each Jk is a Hermitian operator on a positive finite-dimensional complex space. Its spectral function specifies a value for every eigenvalue.",
+      "quantifiers": "For every Hermitian argument H, the stated spectral rule applies to every eigenvalue, including a possible zero.",
+      "scope_and_credit": "The rule is the authors’ observable immediately following Eq. (3), used without a tolerance in the frozen definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Each factor ranges over its whole unit sphere, including basis states and superpositions. Both spaces have positive dimension at K = 7.",
+      "clause": "product-score-set",
+      "conclusion": "The score set contains exactly the expectation values in the displayed maximum. Each pure product gives a separable state, and a convex mixture cannot exceed the largest product score.",
+      "definitions": "productVector uses coordinates a(i)b(j). The score is the real part of the conjugated vector dotted with Q times that vector, the expectation of a Hermitian matrix.",
+      "dependencies": "Mathlib EuclideanSpace supplies the norm. The source supplies the convexity reduction in Eqs. (7), (10), (13) and the fixed-pair formulation in Eq. (24).",
+      "hypotheses": "Both factors have norm one. Eq. (10) reduces the separable-state maximum of Eq. (7) to unit pure products, and Eq. (24) writes this bound for a fixed spin pair.",
+      "nonvacuity": "Taking one standard basis vector in each factor produces an admissible unit pair and gives a member of scores K.",
+      "quantifiers": "A score ranges over all pairs a and b of complex unit vectors in the fixed three-dimensional and (K+1)-dimensional factors.",
+      "scope_and_credit": "The frozen target uses the pure-product representation of the authors’ separable bound. The passage from separable density operators to products is supported by the paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At K = 7 the formula uses the central index three and denominator eight. The numerically tested endpoint K = 101 is not a restriction of the conjecture.",
+      "clause": "sharp-value",
+      "conclusion": "Eq. (32) asserts equality to a maximum. IsGreatest supplies membership, giving attainment, and membership in the upper bounds, giving the claimed inequality.",
+      "definitions": "The factor c is the inverse of 2 raised to K−1 times choose(K−1,(K−1)/2). The real formula multiplies c by (K−1)/(K+1) inside one half times the bracket.",
+      "dependencies": "Nat.choose and real arithmetic give Eq. (32), while the reduction to the score set follows the paper’s convexity argument. The conjecture uses no numerical premise.",
+      "hypotheses": "Odd K makes the central binomial index integral and K at least seven makes natural subtraction exact and the real denominator K+1 positive.",
+      "nonvacuity": "The score set contains standard product basis scores for every K in scope. Membership of the specified sharp value remains a proof obligation explicitly expressed by IsGreatest.",
+      "quantifiers": "For each admissible K the claimed score belongs to scores K and is at least every score in that set, with the attaining pair allowed to depend on K.",
+      "scope_and_credit": "Conjecture 2 and the numerical comparison belong to Huynh-Vu, Zaw and Scarani. The fixed TrureTuring result separately establishes this equality in the product-score formulation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "8045941b251a9ff6df17f2c7108957be85b732b4a7b1691a4a33d83a80801e7e",
+  "repository": "lean4human/L4H-20261209-225957-992D-PrecessionSpinOneSeparableBound",
+  "reviewer_operation": "site-review-DFPMK1UYrAvB2qxQXeDQ7A3NVIT51Xs6Q6_VznL1KA4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript states the full equality in Eq. (32) and spells out the hypothesis, spin operators and averaging rule from Eqs. (1)–(5). Its score formula follows the separable-to-product reduction in Eqs. (7), (10), (13) and (24). The six paired excerpts cover the domain, operators, spectral weight, score domain, exact value and attainment. Both localized texts express the same obligations, and the frozen Lean goal quantifies over the entire admissible family.",
+  "source_digest": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6",
+  "target_id": "proposition"
+}

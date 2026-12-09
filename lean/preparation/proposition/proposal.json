@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Prove that for every odd integer $K\\ge 7$, the exact separable bound for the precession protocol on a spin-$1$ and spin-$K/2$ pair is",
+      "id": "parameter-domain",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ K : ℕ, Odd K → 7 ≤ K →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $K$ be an odd integer with $K\\ge 7$. Use units $\\hbar=1$ and the usual spin-$j$ Hilbert space $\\mathcal H^{(j)}\\cong\\mathbb C^{2j+1}$, with basis $|j,m\\rangle$ for $m=j,j-1,\\ldots,-j$. The raising operator satisfies $J_+^{(j)}|j,m\\rangle=\\sqrt{j(j+1)-m(m+1)}|j,m+1\\rangle$, with zero at the top of the ladder. Write $J_-^{(j)}=(J_+^{(j)})^\\dagger$, $J_x^{(j)}=(J_+^{(j)}+J_-^{(j)})/2$ and $J_y^{(j)}=(J_+^{(j)}-J_-^{(j)})/(2i)$.",
+      "id": "spin-matrices",
+      "lean_fragment": "abbrev HuynhVuPrecession.SpinIndex (n : ℕ) := Fin (n + 1)\nabbrev HuynhVuPrecession.SpinVector (n : ℕ) := EuclideanSpace ℂ (HuynhVuPrecession.SpinIndex n)\nabbrev HuynhVuPrecession.SpinMatrix (n : ℕ) :=\n  Matrix (HuynhVuPrecession.SpinIndex n) (HuynhVuPrecession.SpinIndex n) ℂ\n\n\n/-- The raising operator in the spin-n/2 basis, ordered by decreasing magnetic number. -/\nnoncomputable def HuynhVuPrecession.Jplus (n : ℕ) : HuynhVuPrecession.SpinMatrix n := fun i r =>\n  let j : ℝ := (n : ℝ) / 2\n  let m : ℝ := j - r.val\n  if i.val + 1 = r.val then (Real.sqrt (j * (j + 1) - m * (m + 1)) : ℂ) else 0\n\nnoncomputable def HuynhVuPrecession.Jx (n : ℕ) : HuynhVuPrecession.SpinMatrix n :=\n  (1 / 2 : ℂ) • (HuynhVuPrecession.Jplus n + (HuynhVuPrecession.Jplus n)ᴴ)\n\nnoncomputable def HuynhVuPrecession.Jy (n : ℕ) : HuynhVuPrecession.SpinMatrix n :=\n  (1 / (2 * I) : ℂ) • (HuynhVuPrecession.Jplus n - (HuynhVuPrecession.Jplus n)ᴴ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On $\\mathcal H^{(1)}\\otimes\\mathcal H^{(K/2)}$, let $J_\\alpha=J_\\alpha^{(1)}\\otimes I+I\\otimes J_\\alpha^{(K/2)}$ for $\\alpha=x,y$. Define\n\n$$\nJ_k=\\cos(2\\pi k/K)J_x+\\sin(2\\pi k/K)J_y,\\qquad\nQ_K=\\frac1K\\sum_{k=0}^{K-1}\\operatorname{pos}(J_k).\n$$",
+      "id": "protocol-observable",
+      "lean_fragment": "noncomputable def HuynhVuPrecession.total (K : ℕ) (A : HuynhVuPrecession.SpinMatrix 2) (B : HuynhVuPrecession.SpinMatrix K) :\n    Matrix (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) ℂ :=\n  A ⊗ₖ (1 : HuynhVuPrecession.SpinMatrix K) + (1 : HuynhVuPrecession.SpinMatrix 2) ⊗ₖ B\n\nnoncomputable def HuynhVuPrecession.theta (K : ℕ) (k : Fin K) : ℝ :=\n  2 * Real.pi * k.val / K\n\n/-- The total component of angular momentum in direction k, Eq. (1). -/\nnoncomputable def HuynhVuPrecession.Jk (K : ℕ) (k : Fin K) :\n    Matrix (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) ℂ :=\n  (Real.cos (HuynhVuPrecession.theta K k) : ℂ) • HuynhVuPrecession.total K (HuynhVuPrecession.Jx 2) (HuynhVuPrecession.Jx K) +\n    (Real.sin (HuynhVuPrecession.theta K k) : ℂ) • HuynhVuPrecession.total K (HuynhVuPrecession.Jy 2) (HuynhVuPrecession.Jy K)\n\n/-- The positive-outcome weight, including half weight at zero. -/\nnoncomputable def HuynhVuPrecession.positiveWeight (x : ℝ) : ℝ :=\n  if 0 < x then 1 else if x = 0 then 1 / 2 else 0\n\nnoncomputable def HuynhVuPrecession.pos {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {H : Matrix ι ι ℂ} (h : H.IsHermitian) : Matrix ι ι ℂ :=\n  h.cfc HuynhVuPrecession.positiveWeight\n\n/-- The precession score observable, Eq. (3). -/\nnoncomputable def HuynhVuPrecession.Q (K : ℕ) :\n    Matrix (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) ℂ :=\n  (1 / K : ℂ) • ∑ k : Fin K, HuynhVuPrecession.pos (by\n    have hx (n : ℕ) : (HuynhVuPrecession.Jx n).IsHermitian :=\n      (isHermitian_add_transpose_self (HuynhVuPrecession.Jplus n)).smul (by simp)\n    have hy (n : ℕ) : (HuynhVuPrecession.Jy n).IsHermitian := by\n      change ((1 / (2 * I) : ℂ) • (HuynhVuPrecession.Jplus n - (HuynhVuPrecession.Jplus n)ᴴ))ᴴ = _\n      rw [conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]\n      have hc : star (1 / (2 * I) : ℂ) = -(1 / (2 * I) : ℂ) := by simp\n      rw [hc, ← neg_sub (HuynhVuPrecession.Jplus n) (HuynhVuPrecession.Jplus n)ᴴ, neg_smul, smul_neg, neg_neg]\n      rfl\n    have ht (A : HuynhVuPrecession.SpinMatrix 2) (B : HuynhVuPrecession.SpinMatrix K)\n        (hA : A.IsHermitian) (hB : B.IsHermitian) : (HuynhVuPrecession.total K A B).IsHermitian := by\n      change (A ⊗ₖ (1 : HuynhVuPrecession.SpinMatrix K) + (1 : HuynhVuPrecession.SpinMatrix 2) ⊗ₖ B)ᴴ = _\n      rw [conjTranspose_add, conjTranspose_kronecker, conjTranspose_kronecker,\n        hA.eq, hB.eq, conjTranspose_one, conjTranspose_one]\n      rfl\n    exact ((ht _ _ (hx 2) (hx K)).smul (by\n      simp only [isSelfAdjoint_iff, Complex.star_def, Complex.conj_ofReal])).add\n      ((ht _ _ (hy 2) (hy K)).smul (by\n        simp only [isSelfAdjoint_iff, Complex.star_def, Complex.conj_ofReal]))\n    : (HuynhVuPrecession.Jk K k).IsHermitian)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a Hermitian operator $H$, the spectral function $\\operatorname{pos}(H)$ acts by $1$ on positive eigenvalues, $1/2$ at zero and $0$ on negative eigenvalues.",
+      "id": "spectral-weight",
+      "lean_fragment": "noncomputable def HuynhVuPrecession.positiveWeight (x : ℝ) : ℝ :=\n  if 0 < x then 1 else if x = 0 then 1 / 2 else 0\n\nnoncomputable def HuynhVuPrecession.pos {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {H : Matrix ι ι ℂ} (h : H.IsHermitian) : Matrix ι ι ℂ :=\n  h.cfc HuynhVuPrecession.positiveWeight",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "By the convexity reduction of Eqs. (7) and (10), the bipartite separable bound is the maximum of the score over unit pure product vectors. In the two factors of dimensions $3$ and $K+1$ this is\n$$\nP_K^{\\rm sep}(\\{1,K/2\\})=\\max_{\\|a\\|=\\|b\\|=1}\\langle a\\otimes b,Q_K(a\\otimes b)\\rangle,\n\\qquad a\\in\\mathbb C^3,\\quad b\\in\\mathbb C^{K+1}.\n$$",
+      "id": "product-score-set",
+      "lean_fragment": "noncomputable def HuynhVuPrecession.productVector (K : ℕ) (a : HuynhVuPrecession.SpinVector 2)\n    (b : HuynhVuPrecession.SpinVector K) : EuclideanSpace ℂ (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) :=\n  WithLp.toLp 2 fun i => a i.1 * b i.2\n\n/-- The pure product scores over the two unit spheres, as in Eq. (10). -/\nnoncomputable def HuynhVuPrecession.scores (K : ℕ) : Set ℝ :=\n  {t | ∃ (a : HuynhVuPrecession.SpinVector 2) (b : HuynhVuPrecession.SpinVector K), ‖a‖ = 1 ∧ ‖b‖ = 1 ∧\n    t = (star (HuynhVuPrecession.productVector K a b).ofLp ⬝ᵥ (HuynhVuPrecession.Q K *ᵥ (HuynhVuPrecession.productVector K a b).ofLp)).re}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every odd integer $K\\ge 7$, the exact separable bound for the precession protocol on a spin-$1$ and spin-$K/2$ pair is\n\n$$\nP_K^{\\rm sep}(\\{1,K/2\\})=\\frac12\\left[1+2^{-(K-1)}\\binom{K-1}{(K-1)/2}\\frac{K-1}{K+1}\\right].\n$$\n\nThus every unit pure product state must have score at most this value, and for each such $K$ at least one unit pure product state must attain it.",
+      "id": "sharp-value",
+      "lean_fragment": "noncomputable def HuynhVuPrecession.c (K : ℕ) : ℝ :=\n  ((2 : ℝ) ^ (K - 1))⁻¹ * (Nat.choose (K - 1) ((K - 1) / 2) : ℝ)\n\n/-- Conjecture 2, Eq. (32), including attainment of the claimed separable bound. -/\ndef wishpool_target_prop : Prop :=\n  ∀ K : ℕ, Odd K → 7 ≤ K →\n    IsGreatest (HuynhVuPrecession.scores K) (1 / 2 * (1 + HuynhVuPrecession.c K * (K - 1 : ℕ) / (K + 1 : ℕ)))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9d216ed9550cf09308abb33186eaa76d89ccc39f",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the spin observables and requires both a universal upper bound on unit product scores and attainment of Eq. (32) for each odd K at least seven.",
+      "credit": "Khoi-Nguyen Huynh-Vu, Lin Htoo Zaw and Valerio Scarani state Conjecture 2 and compare it with numerics through K = 101. TrureTuring proves its pure-product maximum formulation at commit b253d330cf4d798996da941c53ba792e34f46e40.",
+      "motivation": "An exact separable score gives a sharp bipartite entanglement threshold for measuring total angular momentum of spins 1 and K/2.",
+      "statement": "Prove that for every odd integer $K\\ge 7$, the exact separable bound for the precession protocol on a spin-$1$ and spin-$K/2$ pair is\n\n$$\nP_K^{\\rm sep}(\\{1,K/2\\})=\\frac12\\left[1+2^{-(K-1)}\\binom{K-1}{(K-1)/2}\\frac{K-1}{K+1}\\right].\n$$\n\nThus every unit pure product state must have score at most this value, and for each such $K$ at least one unit pure product state must attain it.",
+      "title": "Huynh-Vu–Zaw–Scarani Conjecture 2 on the spin-1 and spin-K/2 precession separable bound"
+    },
+    "zh": {
+      "contribution": "形式化定义进动观测量，并对每个不小于 7 的奇数 K 要求证明所有单位纯乘积态的上界及式 (32) 的可达性。",
+      "credit": "Khoi-Nguyen Huynh-Vu、Lin Htoo Zaw 与 Valerio Scarani 提出猜想 2，并报告截至 K = 101 的数值吻合。TrureTuring 在固定提交 b253d330cf4d798996da941c53ba792e34f46e40 证明了纯乘积态最大值的形式。",
+      "motivation": "精确可分得分为利用总角动量测量检测自旋 1 与自旋 K/2 的两体纠缠提供最优阈值。",
+      "statement": "证明对于每个奇整数 $K\\ge 7$，自旋 $1$ 与自旋 $K/2$ 构成的两体系统在进动协议中的精确可分界为\n\n$$\nP_K^{\\rm sep}(\\{1,K/2\\})=\\frac12\\left[1+2^{-(K-1)}\\binom{K-1}{(K-1)/2}\\frac{K-1}{K+1}\\right].\n$$\n\n即每个单位纯乘积态的得分都不超过该值，并且对每个这样的 $K$，至少存在一个单位纯乘积态达到该值。",
+      "title": "Huynh-Vu–Zaw–Scarani 猜想 2：自旋 1 与自旋 K/2 的进动协议可分界"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-225957-992D-PrecessionSpinOneSeparableBound",
+  "review_scope": {
+    "boundary_cases": "K = 7 is within scope. K = 3, K = 5 and all even K are outside the quantified family. The ladder action vanishes at the top and the spectral weight at eigenvalue zero is one half.",
+    "correspondence": {
+      "conclusion": "The exact closed form in Eq. (32) is greatest in the set of product scores. Therefore it is an upper bound and is attained by a product score.",
+      "correspondence": "Eqs. (7), (10), (13) and (24) supply the linear-score reduction to unit pure products. The Lean real quadratic form expresses their expectations and IsGreatest captures equality to their maximum.",
+      "definitions": "The target uses the standard complex spin representations, the summed angular momentum components, the positive-outcome spectral rule and the average over the equally spaced measurements in Eqs. (1)–(5).",
+      "hypotheses": "The natural number K is odd and at least seven. The relevant complex product vectors have both factors normalized to one, with dimensions 3 and K+1.",
+      "reviewer": "site-review-DFPMK1UYrAvB2qxQXeDQ7A3NVIT51Xs6Q6_VznL1KA4",
+      "scope": "The target covers all odd K at least seven for this fixed spin pair. The paper states the equality as a conjecture and reports agreement through K = 101, with a separate finite numerical upper bound in Result 3.",
+      "source_statement": "Section III D.1, Conjecture 2 and Eq. (32) on p. 8 propose the exact separable bound for the spin pair {1,K/2} at odd K at least seven."
+    },
+    "dependencies": "The paper supplies the definitions and convexity reduction. The frozen target defines its operators using Mathlib. TrureTuring’s fixed theorem is available for the subsequent proof submission.",
+    "domains": "The parameters are odd naturals K at least seven, local spin dimensions 3 and K+1 over the complex numbers, and exactly K direction indices.",
+    "nonvacuity": "K = 7 satisfies the parameter restrictions. For every allowed K, standard basis vectors in the two spin spaces give a unit product, so the score set is nonempty.",
+    "preparer": "site-publication-9d216ed9550cf09308abb33186eaa76d89ccc39f",
+    "reviewer": "site-review-DFPMK1UYrAvB2qxQXeDQ7A3NVIT51Xs6Q6_VznL1KA4",
+    "source_sha256": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6",
+    "target_digest": "19bbaf6b83d1d487537a69c19e702d1d93b34f22b920b57b1a93249fbbbbd9d5"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Khoi-Nguyen Huynh-Vu",
+      "Lin Htoo Zaw",
+      "Valerio Scarani"
+    ],
+    "locator": "Section III D, Conjecture 2, Eq. (32), PDF and printed p. 8. The paragraph following the conjecture reports agreement with numerics up to K = 101 and states that Eq. (32) has not been proved in the paper.",
+    "path": "README.md",
+    "prior_credit": "The cited paper states Conjecture 2 and reports numerical agreement through K = 101. The archived problem identifies the same conjecture in arXiv v2. TrureTuring proves its pure-product maximum form, including sharpness for every odd K at least 7, in D5.S3.Quantum.Entanglement.PrecessionSpinOneSeparableBound.result at b253d330cf4d798996da941c53ba792e34f46e40.",
+    "revision": "9d216ed9550cf09308abb33186eaa76d89ccc39f",
+    "sha256": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6"
+  },
+  "source_digest": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6",
+  "sources": {
+    "README.md": {
+      "sha256": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Polynomial.Homogenize\nimport Mathlib.Analysis.Matrix.Normed\nimport Mathlib.Analysis.Matrix.HermitianFunctionalCalculus\nimport Mathlib.RingTheory.RootsOfUnity.Complex\nimport Mathlib.Data.Real.Sign\n\nopen scoped BigOperators Matrix Kronecker InnerProductSpace Matrix.Norms.Frobenius\nopen Matrix Complex\n\nabbrev HuynhVuPrecession.SpinIndex (n : ℕ) := Fin (n + 1)\nabbrev HuynhVuPrecession.SpinVector (n : ℕ) := EuclideanSpace ℂ (HuynhVuPrecession.SpinIndex n)\nabbrev HuynhVuPrecession.SpinMatrix (n : ℕ) :=\n  Matrix (HuynhVuPrecession.SpinIndex n) (HuynhVuPrecession.SpinIndex n) ℂ\n\n\n/-- The raising operator in the spin-n/2 basis, ordered by decreasing magnetic number. -/\nnoncomputable def HuynhVuPrecession.Jplus (n : ℕ) : HuynhVuPrecession.SpinMatrix n := fun i r =>\n  let j : ℝ := (n : ℝ) / 2\n  let m : ℝ := j - r.val\n  if i.val + 1 = r.val then (Real.sqrt (j * (j + 1) - m * (m + 1)) : ℂ) else 0\n\nnoncomputable def HuynhVuPrecession.Jx (n : ℕ) : HuynhVuPrecession.SpinMatrix n :=\n  (1 / 2 : ℂ) • (HuynhVuPrecession.Jplus n + (HuynhVuPrecession.Jplus n)ᴴ)\n\nnoncomputable def HuynhVuPrecession.Jy (n : ℕ) : HuynhVuPrecession.SpinMatrix n :=\n  (1 / (2 * I) : ℂ) • (HuynhVuPrecession.Jplus n - (HuynhVuPrecession.Jplus n)ᴴ)\n\nnoncomputable def HuynhVuPrecession.total (K : ℕ) (A : HuynhVuPrecession.SpinMatrix 2) (B : HuynhVuPrecession.SpinMatrix K) :\n    Matrix (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) ℂ :=\n  A ⊗ₖ (1 : HuynhVuPrecession.SpinMatrix K) + (1 : HuynhVuPrecession.SpinMatrix 2) ⊗ₖ B\n\nnoncomputable def HuynhVuPrecession.theta (K : ℕ) (k : Fin K) : ℝ :=\n  2 * Real.pi * k.val / K\n\n/-- The total component of angular momentum in direction k, Eq. (1). -/\nnoncomputable def HuynhVuPrecession.Jk (K : ℕ) (k : Fin K) :\n    Matrix (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) ℂ :=\n  (Real.cos (HuynhVuPrecession.theta K k) : ℂ) • HuynhVuPrecession.total K (HuynhVuPrecession.Jx 2) (HuynhVuPrecession.Jx K) +\n    (Real.sin (HuynhVuPrecession.theta K k) : ℂ) • HuynhVuPrecession.total K (HuynhVuPrecession.Jy 2) (HuynhVuPrecession.Jy K)\n\n/-- The positive-outcome weight, including half weight at zero. -/\nnoncomputable def HuynhVuPrecession.positiveWeight (x : ℝ) : ℝ :=\n  if 0 < x then 1 else if x = 0 then 1 / 2 else 0\n\nnoncomputable def HuynhVuPrecession.pos {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {H : Matrix ι ι ℂ} (h : H.IsHermitian) : Matrix ι ι ℂ :=\n  h.cfc HuynhVuPrecession.positiveWeight\n\n/-- The precession score observable, Eq. (3). -/\nnoncomputable def HuynhVuPrecession.Q (K : ℕ) :\n    Matrix (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) ℂ :=\n  (1 / K : ℂ) • ∑ k : Fin K, HuynhVuPrecession.pos (by\n    have hx (n : ℕ) : (HuynhVuPrecession.Jx n).IsHermitian :=\n      (isHermitian_add_transpose_self (HuynhVuPrecession.Jplus n)).smul (by simp)\n    have hy (n : ℕ) : (HuynhVuPrecession.Jy n).IsHermitian := by\n      change ((1 / (2 * I) : ℂ) • (HuynhVuPrecession.Jplus n - (HuynhVuPrecession.Jplus n)ᴴ))ᴴ = _\n      rw [conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]\n      have hc : star (1 / (2 * I) : ℂ) = -(1 / (2 * I) : ℂ) := by simp\n      rw [hc, ← neg_sub (HuynhVuPrecession.Jplus n) (HuynhVuPrecession.Jplus n)ᴴ, neg_smul, smul_neg, neg_neg]\n      rfl\n    have ht (A : HuynhVuPrecession.SpinMatrix 2) (B : HuynhVuPrecession.SpinMatrix K)\n        (hA : A.IsHermitian) (hB : B.IsHermitian) : (HuynhVuPrecession.total K A B).IsHermitian := by\n      change (A ⊗ₖ (1 : HuynhVuPrecession.SpinMatrix K) + (1 : HuynhVuPrecession.SpinMatrix 2) ⊗ₖ B)ᴴ = _\n      rw [conjTranspose_add, conjTranspose_kronecker, conjTranspose_kronecker,\n        hA.eq, hB.eq, conjTranspose_one, conjTranspose_one]\n      rfl\n    exact ((ht _ _ (hx 2) (hx K)).smul (by\n      simp only [isSelfAdjoint_iff, Complex.star_def, Complex.conj_ofReal])).add\n      ((ht _ _ (hy 2) (hy K)).smul (by\n        simp only [isSelfAdjoint_iff, Complex.star_def, Complex.conj_ofReal]))\n    : (HuynhVuPrecession.Jk K k).IsHermitian)\n\nnoncomputable def HuynhVuPrecession.productVector (K : ℕ) (a : HuynhVuPrecession.SpinVector 2)\n    (b : HuynhVuPrecession.SpinVector K) : EuclideanSpace ℂ (HuynhVuPrecession.SpinIndex 2 × HuynhVuPrecession.SpinIndex K) :=\n  WithLp.toLp 2 fun i => a i.1 * b i.2\n\n/-- The pure product scores over the two unit spheres, as in Eq. (10). -/\nnoncomputable def HuynhVuPrecession.scores (K : ℕ) : Set ℝ :=\n  {t | ∃ (a : HuynhVuPrecession.SpinVector 2) (b : HuynhVuPrecession.SpinVector K), ‖a‖ = 1 ∧ ‖b‖ = 1 ∧\n    t = (star (HuynhVuPrecession.productVector K a b).ofLp ⬝ᵥ (HuynhVuPrecession.Q K *ᵥ (HuynhVuPrecession.productVector K a b).ofLp)).re}\n\nnoncomputable def HuynhVuPrecession.c (K : ℕ) : ℝ :=\n  ((2 : ℝ) ^ (K - 1))⁻¹ * (Nat.choose (K - 1) ((K - 1) / 2) : ℝ)\n\n/-- Conjecture 2, Eq. (32), including attainment of the claimed separable bound. -/\ndef wishpool_target_prop : Prop :=\n  ∀ K : ℕ, Odd K → 7 ≤ K →\n    IsGreatest (HuynhVuPrecession.scores K) (1 / 2 * (1 + HuynhVuPrecession.c K * (K - 1 : ℕ) / (K + 1 : ℕ)))\n",
+    "state": "preparing",
+    "target_digest": "19bbaf6b83d1d487537a69c19e702d1d93b34f22b920b57b1a93249fbbbbd9d5"
+  },
+  "target_id": "proposition"
+}
