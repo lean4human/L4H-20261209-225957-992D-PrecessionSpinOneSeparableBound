@@ -24,6 +24,30 @@
           "value": "该精确最大值给出利用总角动量测量检测这两种自旋的两体纠缠的最优阈值。"
         }
       },
+      "review": {
+        "boundary_cases": "K = 7 is within scope. K = 3, K = 5 and all even K are outside the quantified family. The ladder action vanishes at the top and the spectral weight at eigenvalue zero is one half.",
+        "correspondence": {
+          "conclusion": "The exact closed form in Eq. (32) is greatest in the set of product scores. Therefore it is an upper bound and is attained by a product score.",
+          "correspondence": "Eqs. (7), (10), (13) and (24) supply the linear-score reduction to unit pure products. The Lean real quadratic form expresses their expectations and IsGreatest captures equality to their maximum.",
+          "definitions": "The target uses the standard complex spin representations, the summed angular momentum components, the positive-outcome spectral rule and the average over the equally spaced measurements in Eqs. (1)–(5).",
+          "hypotheses": "The natural number K is odd and at least seven. The relevant complex product vectors have both factors normalized to one, with dimensions 3 and K+1.",
+          "reviewer": "site-review-DFPMK1UYrAvB2qxQXeDQ7A3NVIT51Xs6Q6_VznL1KA4",
+          "scope": "The target covers all odd K at least seven for this fixed spin pair. The paper states the equality as a conjecture and reports agreement through K = 101, with a separate finite numerical upper bound in Result 3.",
+          "source_statement": "Section III D.1, Conjecture 2 and Eq. (32) on p. 8 propose the exact separable bound for the spin pair {1,K/2} at odd K at least seven."
+        },
+        "dependencies": "The paper supplies the definitions and convexity reduction. The frozen target defines its operators using Mathlib. TrureTuring’s fixed theorem is available for the subsequent proof submission.",
+        "domains": "The parameters are odd naturals K at least seven, local spin dimensions 3 and K+1 over the complex numbers, and exactly K direction indices.",
+        "evidence": {
+          "audit_sha256": "44c5172072c397798592a90119b1eab5c1e25db2ec6aa8472fb5a1b1ad1c1274",
+          "owner_pull_request": 1,
+          "proposal_sha256": "8045941b251a9ff6df17f2c7108957be85b732b4a7b1691a4a33d83a80801e7e"
+        },
+        "nonvacuity": "K = 7 satisfies the parameter restrictions. For every allowed K, standard basis vectors in the two spin spaces give a unit product, so the score set is nonempty.",
+        "preparer": "site-publication-9d216ed9550cf09308abb33186eaa76d89ccc39f",
+        "reviewer": "site-review-DFPMK1UYrAvB2qxQXeDQ7A3NVIT51Xs6Q6_VznL1KA4",
+        "source_sha256": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6",
+        "target_digest": "19bbaf6b83d1d487537a69c19e702d1d93b34f22b920b57b1a93249fbbbbd9d5"
+      },
       "source": {
         "authors": [
           "Khoi-Nguyen Huynh-Vu",
@@ -36,7 +60,7 @@
         "revision": "9d216ed9550cf09308abb33186eaa76d89ccc39f",
         "sha256": "0aab893c7031608ae74e0fd84a99dc22c3637d4b1ab92a7f4fbdbecd4056caa6"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "19bbaf6b83d1d487537a69c19e702d1d93b34f22b920b57b1a93249fbbbbd9d5"
     }
   }
